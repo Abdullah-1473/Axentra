@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axentra | Professional Trading Terminal</title>
+    <meta name="description" content="Professional web-based trading workstation with live market data, order execution, and real-time P/L.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/terminal.css">
+    <!-- TradingView Embed Library -->
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+</head>
+<body>
+
+    <div class="terminal-layout" id="terminal-root">
+
+        <!-- ═══════════════════════════════════════════════
+             TOP WORKSTATION HEADER
+        ═══════════════════════════════════════════════ -->
+        <header class="terminal-header" id="terminal-header">
+            <div class="terminal-header-left">
+                <a href="/dashboard" class="axentra-logo-svg" style="font-size:15px;" aria-label="Axentra Home">
+                    <span class="logo-mark">
+                        <svg width="26" height="26" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect width="40" height="40" rx="10" fill="url(#ax-g7)"/>
+                            <defs><linearGradient id="ax-g7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+                            <rect x="7" y="24" width="5" height="10" rx="1.5" fill="rgba(255,255,255,0.5)"/>
+                            <rect x="14.5" y="18" width="5" height="16" rx="1.5" fill="rgba(255,255,255,0.75)"/>
+                            <rect x="22" y="12" width="5" height="22" rx="1.5" fill="#fff"/>
+                            <polyline points="9.5,22 17,16 24.5,10 33,5" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                            <polyline points="29,4 33,5 32,9" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </span>
+                    <span class="logo-wordmark" style="font-size:15px;">AXENTRA</span>
+                </a>
+
+                <!-- Symbol Selector -->
+                <div class="symbol-selector-dropdown">
+                    <button class="glass-btn symbol-btn" id="symbol-selector-btn" title="Change Symbol">
+                        <span class="material-symbols-outlined text-primary" style="font-size:16px;">candlestick_chart</span>
+                        <span id="active-symbol-code" style="font-weight:800; font-family:'JetBrains Mono'; font-size:13px;">XAUUSD</span>
+                        <span class="material-symbols-outlined" style="font-size:14px; color:var(--text-muted);">expand_more</span>
+                    </button>
+                </div>
+
+                <!-- Timeframe Selector -->
+                <div class="timeframe-group" id="timeframe-selector">
+                    <button class="tf-btn" data-tf="1m">1m</button>
+                    <button class="tf-btn active" data-tf="5m">5m</button>
+                    <button class="tf-btn" data-tf="15m">15m</button>
+                    <button class="tf-btn" data-tf="30m">30m</button>
+                    <button class="tf-btn" data-tf="1h">1H</button>
+                    <button class="tf-btn" data-tf="4h">4H</button>
+                    <button class="tf-btn" data-tf="1d">1D</button>
+                </div>
+
+                <!-- Live Status -->
+                <span class="badge badge-success js-market-status-badge" style="font-size:10px; padding:3px 8px;">● LIVE</span>
+            </div>
+
+            <div class="terminal-header-right">
+                <!-- Account Selector Widget -->
+                <div class="account-selector-wrapper" style="position:relative;">
+                    <button class="account-selector-btn glass-btn" id="terminal-account-btn">
+                        <span class="badge badge-demo" id="term-account-type-badge" style="font-size:10px;">DEMO</span>
+                        <div class="account-selector-info">
+                            <span class="account-selector-num mono-font" id="term-account-num" style="font-size:11px; color:var(--text-muted);">#---</span>
+                            <span class="account-selector-name" id="term-account-name" style="font-size:12px; font-weight:700; color:var(--text-heading);">Loading...</span>
+                        </div>
+                        <span class="material-symbols-outlined" style="font-size:16px; color:var(--text-muted);">arrow_drop_down</span>
+                    </button>
+
+                    <div class="account-dropdown-menu" id="terminal-account-dropdown">
+                        <div class="account-dropdown-header">
+                            <span style="font-size:12px; font-weight:700; color:var(--text-heading);">Switch Account</span>
+                            <a href="/accounts" style="color:var(--primary); font-size:11px; text-decoration:none;">Manage</a>
+                        </div>
+                        <div class="account-dropdown-list" id="terminal-account-list">
+                            <div style="padding:12px; text-align:center; color:var(--text-muted); font-size:12px;">Loading accounts...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Account Metrics Strip -->
+                <div class="header-metrics-strip mono-font">
+                    <div class="metric-pill">
+                        <span class="text-muted" style="font-size:10px;">Balance</span>
+                        <strong id="hdr-balance" style="font-size:12px;">$0.00</strong>
+                    </div>
+                    <div class="metric-sep"></div>
+                    <div class="metric-pill">
+                        <span class="text-muted" style="font-size:10px;">Equity</span>
+                        <strong id="hdr-equity" class="text-primary" style="font-size:12px;">$0.00</strong>
+                    </div>
+                    <div class="metric-sep"></div>
+                    <div class="metric-pill">
+                        <span class="text-muted" style="font-size:10px;">Floating P/L</span>
+                        <strong id="hdr-floating-pnl" style="font-size:12px;">$0.00</strong>
+                    </div>
+                    <!-- hdr-free-margin, hdr-used-margin, hdr-margin-level kept as hidden
+                         elements so JS writes to them without errors, but not displayed -->
+                    <strong id="hdr-free-margin"  style="display:none;">$0.00</strong>
+                    <strong id="hdr-used-margin"  style="display:none;">$0.00</strong>
+                    <strong id="hdr-margin-level" style="display:none;">—</strong>
+                </div>
+
+                <!-- Control Buttons -->
+                <div style="display:flex; align-items:center; gap:4px;">
+                    <button class="glass-btn glass-icon-btn theme-toggle-btn" id="theme-toggle-btn" title="Switch to Day Mode">
+                        <span class="material-symbols-outlined" style="font-size:18px;">light_mode</span>
+                    </button>
+                    <button class="glass-btn glass-icon-btn" id="btn-toggle-left" title="Toggle Market Watch">
+                        <span class="material-symbols-outlined" style="font-size:18px;">dock_to_left</span>
+                    </button>
+                    <button class="glass-btn glass-icon-btn" id="btn-toggle-right" title="Toggle Order Panel">
+                        <span class="material-symbols-outlined" style="font-size:18px;">dock_to_right</span>
+                    </button>
+                    <button class="glass-btn glass-icon-btn" id="btn-toggle-bottom" title="Toggle Positions Panel">
+                        <span class="material-symbols-outlined" style="font-size:18px;">table_rows</span>
+                    </button>
+                    <button class="glass-btn glass-icon-btn" id="btn-fullscreen" title="Fullscreen Chart">
+                        <span class="material-symbols-outlined" id="fullscreen-icon" style="font-size:18px;">fullscreen</span>
+                    </button>
+                    <a href="/dashboard" class="glass-btn glass-icon-btn" title="Back to Dashboard">
+                        <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Restore Panel Floating Controls (Visible when panels collapsed) -->
+        <button class="restore-panel-btn restore-left-btn" id="restore-left-btn" title="Show Market Watch">
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span class="restore-btn-label">Market Watch</span>
+        </button>
+        <button class="restore-panel-btn restore-right-btn" id="restore-right-btn" title="Show New Order Panel">
+            <span class="material-symbols-outlined">chevron_left</span>
+            <span class="restore-btn-label">New Order</span>
+        </button>
+        <button class="restore-panel-btn restore-bottom-btn" id="restore-bottom-btn" title="Show Positions Panel">
+            <span class="material-symbols-outlined">expand_less</span>
+            <span class="restore-btn-label">Positions & History</span>
+        </button>
+
+        <!-- ═══════════════════════════════════════════════
+             MAIN TERMINAL WORKSPACE GRID
+        ═══════════════════════════════════════════════ -->
+        <div class="terminal-body" id="terminal-body-workspace">
+
+            <!-- ─── LEFT PANEL: MARKET WATCH ─── -->
+            <aside class="market-watch-panel glass-panel" id="panel-left">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="material-symbols-outlined text-primary" style="font-size:16px;">monitoring</span>
+                        <span>Market Watch</span>
+                    </div>
+                    <button class="glass-btn glass-sm-icon" id="btn-close-left" title="Collapse Left Panel">
+                        <span class="material-symbols-outlined" style="font-size:16px;">chevron_left</span>
+                    </button>
+                </div>
+
+                <div class="market-search-box">
+                    <span class="material-symbols-outlined" style="font-size:16px; color:var(--text-muted);">search</span>
+                    <input type="text" id="terminal-market-search" placeholder="Search symbol...">
+                </div>
+
+                <div class="symbol-list-container" id="terminal-market-watch-list">
+                    <!-- Rendered dynamically -->
+                </div>
+            </aside>
+
+            <!-- LEFT RESIZE HANDLE -->
+            <div class="drag-handle drag-handle-horizontal" id="drag-handle-left"></div>
+
+            <!-- ─── CENTER PANEL: CHART ─── -->
+            <main class="chart-container-panel" id="panel-center">
+                <!-- Chart Top Info Bar -->
+                <div class="chart-top-bar glass-panel">
+                    <div style="display:flex; align-items:center; gap:16px;">
+                        <span style="font-weight:800; font-family:'JetBrains Mono'; font-size:14px; color:var(--text-heading);" id="chart-symbol-title">XAUUSD</span>
+                        <span style="font-size:11px; color:var(--text-muted);" id="chart-timeframe-title">5m</span>
+                        <div style="display:flex; gap:14px; font-size:11px;" class="mono-font">
+                            <span>Bid: <strong class="text-sell" id="chart-bid-val">---</strong></span>
+                            <span>Ask: <strong class="text-buy" id="chart-ask-val">---</strong></span>
+                            <span>Spread: <strong class="text-muted" id="chart-spread-val">---</strong></span>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <button class="glass-btn glass-btn-sm" id="btn-save-chart" title="Save chart state for this account">
+                            <span class="material-symbols-outlined" style="font-size:15px;">save</span>
+                            Save State
+                        </button>
+                        <button class="glass-btn glass-btn-sm btn-fullscreen-exit-inline" id="btn-exit-fullscreen" title="Exit Fullscreen Mode" style="display:none; background:rgba(234,57,67,0.2); border:1px solid rgba(234,57,67,0.5); color:#ff5252; font-weight:700;">
+                            <span class="material-symbols-outlined" style="font-size:15px;">fullscreen_exit</span>
+                            Exit Fullscreen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chart Viewport -->
+                <div class="chart-viewport" id="chart-viewport-container">
+                    <div id="tradingview-widget-container" style="width:100%; height:100%;"></div>
+                    <!-- SL/TP Draggable Overlay -->
+                    <div class="chart-sl-tp-overlay-layer" id="chart-sl-tp-layer"></div>
+                </div>
+            </main>
+
+            <!-- RIGHT RESIZE HANDLE -->
+            <div class="drag-handle drag-handle-horizontal" id="drag-handle-right"></div>
+
+            <!-- ─── RIGHT PANEL: ORDER EXECUTION ─── -->
+            <aside class="order-ticket-panel glass-panel" id="panel-right">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="material-symbols-outlined text-primary" style="font-size:16px;">add_shopping_cart</span>
+                        <span>New Order</span>
+                    </div>
+                    <button class="glass-btn glass-sm-icon" id="btn-close-right" title="Collapse Right Panel">
+                        <span class="material-symbols-outlined" style="font-size:16px;">chevron_right</span>
+                    </button>
+                </div>
+
+                <!-- Order Type Tabs -->
+                <div class="order-tabs">
+                    <button class="order-tab-btn active" id="tab-order-market" onclick="Terminal.setOrderCategory('market')">Market</button>
+                    <button class="order-tab-btn" id="tab-order-pending" onclick="Terminal.setOrderCategory('pending')">Pending</button>
+                </div>
+
+                <!-- Order Form -->
+                <div class="order-form-body">
+                    <!-- Pending Order Type -->
+                    <div class="form-group" id="pending-type-group" style="display:none;">
+                        <label class="form-label">Order Type</label>
+                        <select id="pending-type-select" class="form-control">
+                            <option value="buy_limit">Buy Limit</option>
+                            <option value="sell_limit">Sell Limit</option>
+                            <option value="buy_stop">Buy Stop</option>
+                            <option value="sell_stop">Sell Stop</option>
+                        </select>
+                    </div>
+
+                    <!-- Trigger Price (Pending) -->
+                    <div class="form-group" id="pending-price-group" style="display:none;">
+                        <label class="form-label">Trigger Price</label>
+                        <input type="number" step="0.00001" id="order-entry-price-input" class="form-control" placeholder="Entry / Trigger Price">
+                    </div>
+
+                    <!-- Volume -->
+                    <div class="form-group">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label class="form-label" style="margin:0;">Volume (Lots)</label>
+                            <span style="font-size:10px; color:var(--text-muted);" id="lot-contract-size">1 Lot = 100 oz</span>
+                        </div>
+                        <div class="lot-stepper">
+                            <button type="button" class="glass-btn" onclick="Terminal.stepLot(-0.01)" style="border-radius:6px 0 0 6px;">-0.01</button>
+                            <input type="number" id="order-lot-input" value="0.10" step="0.01" min="0.01" max="100.00">
+                            <button type="button" class="glass-btn" onclick="Terminal.stepLot(0.01)" style="border-radius:0 6px 6px 0;">+0.01</button>
+                        </div>
+                    </div>
+
+                    <!-- BUY / SELL Execution Buttons -->
+                    <div class="trade-execution-box" id="market-execution-buttons">
+                        <button type="button" class="trade-btn-huge sell" onclick="Terminal.executeOrder('sell')">
+                            <span style="font-size:10px; font-weight:800; letter-spacing:1px; opacity:0.8;">SELL</span>
+                            <span class="mono-font" id="ticket-sell-price" style="font-size:18px; font-weight:800;">---</span>
+                            <span style="font-size:10px; opacity:0.6;">at BID</span>
+                        </button>
+
+                        <button type="button" class="trade-btn-huge buy" onclick="Terminal.executeOrder('buy')">
+                            <span style="font-size:10px; font-weight:800; letter-spacing:1px; opacity:0.8;">BUY</span>
+                            <span class="mono-font" id="ticket-buy-price" style="font-size:18px; font-weight:800;">---</span>
+                            <span style="font-size:10px; opacity:0.6;">at ASK</span>
+                        </button>
+                    </div>
+
+                    <!-- Place Pending Order -->
+                    <button type="button" class="btn btn-primary" id="place-pending-btn" style="display:none; width:100%; padding:12px;" onclick="Terminal.executePendingOrder()">
+                        <span class="material-symbols-outlined" style="font-size:16px;">schedule</span>
+                        Place Pending Order
+                    </button>
+
+                    <!-- SL / TP -->
+                    <div class="form-group">
+                        <label class="form-label">Stop Loss (Price)</label>
+                        <input type="number" step="0.00001" id="order-sl-input" class="form-control" placeholder="Optional SL" oninput="Terminal.updateRiskCalculator()">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Take Profit (Price)</label>
+                        <input type="number" step="0.00001" id="order-tp-input" class="form-control" placeholder="Optional TP">
+                    </div>
+
+                    <!-- Risk Summary -->
+                    <div class="risk-summary-box">
+                        <div style="font-size:10px; font-weight:700; color:var(--text-muted); margin-bottom:6px; letter-spacing:1px;">RISK CALCULATOR</div>
+
+                        <!-- Symbol rules row -->
+                        <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
+                            <span style="color:var(--text-muted);">Contract:</span>
+                            <strong class="mono-font" id="calc-contract-size">—</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
+                            <span style="color:var(--text-muted);">Tick Size / Value:</span>
+                            <strong class="mono-font" id="calc-tick-info">—</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px;">
+                            <span style="color:var(--text-muted);">Lot Min / Step / Max:</span>
+                            <strong class="mono-font" id="calc-lot-rules">—</strong>
+                        </div>
+
+                        <div style="border-top:1px solid var(--border-color); margin-bottom:6px;"></div>
+
+                        <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
+                            <span style="color:var(--text-muted);">Req. Margin:</span>
+                            <strong class="mono-font" id="calc-req-margin">$0.00</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
+                            <span style="color:var(--text-muted);">Used Margin:</span>
+                            <strong class="mono-font" id="calc-used-margin">$0.00</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
+                            <span style="color:var(--text-muted);">Free Margin:</span>
+                            <strong class="mono-font" id="calc-free-margin">$0.00</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
+                            <span style="color:var(--text-muted);">Margin Level:</span>
+                            <strong class="mono-font" id="calc-margin-level">—</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
+                            <span style="color:var(--text-muted);">Est. Risk (SL):</span>
+                            <strong class="mono-font" id="calc-est-risk">$0.00</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px;">
+                            <span style="color:var(--text-muted);">Leverage:</span>
+                            <strong class="mono-font" id="calc-leverage">1:100</strong>
+                        </div>
+
+                        <!-- Session / validation status -->
+                        <div id="calc-session-status" style="font-size:10px; text-align:center; padding:3px 6px; border-radius:4px; display:none;"></div>
+                        <div id="calc-lot-error"     style="font-size:10px; text-align:center; padding:3px 6px; border-radius:4px; color:var(--color-sell); display:none;"></div>
+                        <div id="calc-margin-warn"   style="font-size:10px; text-align:center; padding:3px 6px; border-radius:4px; color:var(--color-sell); display:none;"></div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- BOTTOM RESIZE HANDLE -->
+            <div class="drag-handle drag-handle-vertical" id="drag-handle-bottom"></div>
+
+            <!-- ─── BOTTOM PANEL: POSITIONS, ORDERS, HISTORY ─── -->
+            <section class="bottom-toolbox-panel glass-panel" id="panel-bottom">
+                <div class="toolbox-tabs-header">
+                    <div class="toolbox-tabs">
+                        <button class="toolbox-tab-btn active" id="btn-tab-positions" onclick="Terminal.switchToolboxTab('positions')">
+                            Open Positions (<span id="count-positions">0</span>)
+                        </button>
+                        <button class="toolbox-tab-btn" id="btn-tab-pending" onclick="Terminal.switchToolboxTab('pending')">
+                            Pending (<span id="count-pending">0</span>)
+                        </button>
+                        <button class="toolbox-tab-btn" id="btn-tab-history" onclick="Terminal.switchToolboxTab('history')">
+                            History (<span id="count-history">0</span>)
+                        </button>
+                    </div>
+                    <button class="glass-btn glass-sm-icon" id="btn-close-bottom" title="Collapse Bottom Panel">
+                        <span class="material-symbols-outlined" style="font-size:16px;">expand_more</span>
+                    </button>
+                </div>
+
+                <div class="toolbox-content-viewport">
+                    <!-- Positions Table -->
+                    <div id="wrap-positions-table">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Symbol</th>
+                                    <th>Type</th>
+                                    <th>Volume</th>
+                                    <th>Open Price</th>
+                                    <th>Live Price</th>
+                                    <th>S/L</th>
+                                    <th>T/P</th>
+                                    <th>Live P/L</th>
+                                    <th style="text-align:right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="terminal-positions-tbody">
+                                <tr><td colspan="10" style="text-align:center; padding:20px; color:var(--text-muted);">No open positions</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pending Orders Table -->
+                    <div id="wrap-pending-table" style="display:none;">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Symbol</th>
+                                    <th>Type</th>
+                                    <th>Volume</th>
+                                    <th>Trigger Price</th>
+                                    <th>S/L</th>
+                                    <th>T/P</th>
+                                    <th>Status</th>
+                                    <th style="text-align:right;">Cancel</th>
+                                </tr>
+                            </thead>
+                            <tbody id="terminal-pending-tbody">
+                                <tr><td colspan="9" style="text-align:center; padding:20px; color:var(--text-muted);">No pending orders</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- History Table -->
+                    <div id="wrap-history-table" style="display:none;">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Symbol</th>
+                                    <th>Type</th>
+                                    <th>Volume</th>
+                                    <th>Open Price</th>
+                                    <th>Close Price</th>
+                                    <th>Realized P/L</th>
+                                    <th>Reason</th>
+                                    <th style="text-align:right;">Close Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="terminal-history-tbody">
+                                <tr><td colspan="9" style="text-align:center; padding:20px; color:var(--text-muted);">No closed trades</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         POSITION MANAGEMENT MODAL
+    ═══════════════════════════════════════════════ -->
+    <div class="modal-overlay" id="position-mgmt-modal">
+        <div class="modal-content" style="max-width:480px;">
+            <div class="modal-header">
+                <div class="card-title">
+                    <span class="material-symbols-outlined" id="pos-mgmt-icon" style="color:var(--primary);">manage_history</span>
+                    <span id="pos-mgmt-title">Manage Position</span>
+                </div>
+                <span class="material-symbols-outlined" style="cursor:pointer;" onclick="Terminal.closePositionModal()">close</span>
+            </div>
+            <div class="modal-body" id="pos-mgmt-body">
+                <!-- Position Info -->
+                <div class="pos-info-grid" id="pos-mgmt-info"></div>
+
+                <!-- Tabs inside modal -->
+                <div class="order-tabs" style="margin-top:12px; margin-bottom:4px; border-radius:8px; overflow:hidden;">
+                    <button class="order-tab-btn active" id="pos-tab-modify" onclick="Terminal.switchPosTab('modify')">Modify SL/TP</button>
+                    <button class="order-tab-btn" id="pos-tab-partial" onclick="Terminal.switchPosTab('partial')">Partial Close</button>
+                    <button class="order-tab-btn" id="pos-tab-close" onclick="Terminal.switchPosTab('close')">Full Close</button>
+                </div>
+
+                <!-- Modify SL/TP Tab -->
+                <div id="pos-content-modify">
+                    <div class="form-group">
+                        <label class="form-label">Stop Loss (Price)</label>
+                        <input type="number" step="0.00001" id="mgmt-sl-input" class="form-control" placeholder="Stop Loss Price">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Take Profit (Price)</label>
+                        <input type="number" step="0.00001" id="mgmt-tp-input" class="form-control" placeholder="Take Profit Price">
+                    </div>
+                    <button class="btn btn-primary" style="width:100%;" onclick="Terminal.saveModifySLTP()">
+                        <span class="material-symbols-outlined" style="font-size:16px;">save</span>
+                        Save SL / TP
+                    </button>
+                </div>
+
+                <!-- Partial Close Tab -->
+                <div id="pos-content-partial" style="display:none;">
+                    <div class="form-group">
+                        <label class="form-label">Volume to Close (Lots)</label>
+                        <input type="number" step="0.01" id="mgmt-partial-vol" class="form-control" placeholder="e.g. 0.25">
+                        <span style="font-size:11px; color:var(--text-muted); display:block; margin-top:4px;">Max: <strong id="mgmt-max-vol">0.00</strong> lots (current position size)</span>
+                    </div>
+                    <button class="btn btn-sell" style="width:100%; padding:12px;" onclick="Terminal.executePartialClose()">
+                        <span class="material-symbols-outlined" style="font-size:16px;">call_split</span>
+                        Partial Close
+                    </button>
+                </div>
+
+                <!-- Full Close Tab -->
+                <div id="pos-content-close" style="display:none;">
+                    <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:16px; margin-bottom:16px;">
+                        <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">This will fully close the position at the current market price.</div>
+                        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+                            <span>Close Price:</span>
+                            <strong class="mono-font text-primary" id="mgmt-close-price">---</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:13px;">
+                            <span>Estimated P/L:</span>
+                            <strong class="mono-font" id="mgmt-est-pnl">$0.00</strong>
+                        </div>
+                    </div>
+                    <button class="btn btn-sell" style="width:100%; padding:12px;" onclick="Terminal.executeFullClose()">
+                        <span class="material-symbols-outlined" style="font-size:16px;">close</span>
+                        Confirm Full Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/app.js"></script>
+    <script src="/js/marketClient.js"></script>
+    <script src="/js/terminal.js"></script>
+</body>
+</html>

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axentra | Commercial Trading Dashboard</title>
+    <!-- Google Fonts & Material Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- LEFT SIDEBAR -->
+        <aside class="app-sidebar" id="app-sidebar">
+            <div class="sidebar-header">
+                <a href="/dashboard" class="axentra-logo-svg" aria-label="Axentra Home">
+                    <span class="logo-mark">
+                        <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect width="40" height="40" rx="10" fill="url(#ax-g1)"/>
+                            <defs><linearGradient id="ax-g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+                            <rect x="7" y="24" width="5" height="10" rx="1.5" fill="rgba(255,255,255,0.5)"/>
+                            <rect x="14.5" y="18" width="5" height="16" rx="1.5" fill="rgba(255,255,255,0.75)"/>
+                            <rect x="22" y="12" width="5" height="22" rx="1.5" fill="#fff"/>
+                            <polyline points="9.5,22 17,16 24.5,10 33,5" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                            <polyline points="29,4 33,5 32,9" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </span>
+                    <span class="logo-wordmark">AXENTRA</span>
+                </a>
+                <button class="header-btn js-sidebar-toggle" style="display:none;" title="Collapse Sidebar">
+                    <span class="material-symbols-outlined">menu_open</span>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Trading Platform</div>
+                <a href="/dashboard" class="nav-item active" data-page="dashboard" title="Dashboard">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/accounts" class="nav-item" data-page="accounts" title="Accounts">
+                    <span class="material-symbols-outlined">manage_accounts</span>
+                    <span>Accounts</span>
+                </a>
+                <a href="/terminal" class="nav-item" data-page="terminal" title="Terminal">
+                    <span class="material-symbols-outlined">candlestick_chart</span>
+                    <span>Terminal</span>
+                </a>
+                <a href="/journal" class="nav-item" data-page="journal" title="Trading Journal">
+                    <span class="material-symbols-outlined">auto_stories</span>
+                    <span>Trading Journal</span>
+                </a>
+
+                <div class="nav-section-title">Capital & Financials</div>
+                <a href="/funding" class="nav-item" data-page="funding" title="Funding">
+                    <span class="material-symbols-outlined">account_balance_wallet</span>
+                    <span>Funding</span>
+                </a>
+                <a href="/analytics" class="nav-item" data-page="analytics" title="Analytics">
+                    <span class="material-symbols-outlined">analytics</span>
+                    <span>Analytics</span>
+                </a>
+
+                <div class="nav-section-title">Account & System</div>
+                <a href="/profile" class="nav-item" data-page="profile" title="Profile">
+                    <span class="material-symbols-outlined">person</span>
+                    <span>Profile</span>
+                </a>
+                <a href="/profile" class="nav-item" data-page="settings" title="Settings">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-mini-profile" onclick="window.location.href='/profile'" title="View Profile">
+                    <div class="user-avatar js-user-avatar">A</div>
+                    <div class="user-info">
+                        <div class="user-name js-user-name">Trader</div>
+                        <div class="user-role" id="sidebar-user-role">Trader Account</div>
+                    </div>
+                    <button class="header-btn" style="width:28px; height:28px; border:none; background:transparent;" onclick="Axentra.logout(); event.stopPropagation();" title="Logout">
+                        <span class="material-symbols-outlined" style="font-size: 18px; color: var(--text-muted);">logout</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN DASHBOARD CONTENT -->
+        <main class="app-main">
+            <!-- TOP HEADER -->
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="header-btn" id="sidebar-toggle" title="Toggle Navigation">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <div style="display:flex; flex-direction:column;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <h2 style="font-size:16px; font-weight:700; line-height:1.2;">Dashboard</h2>
+                            <span class="badge badge-success js-market-status-badge">CONNECTING...</span>
+                        </div>
+                        <span style="font-size:11px; color:var(--text-muted);">AXENTRA Live Streaming Engine</span>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <!-- Account Selector Dropdown -->
+                    <div class="account-selector-wrapper">
+                        <button class="account-selector-btn" id="account-selector-btn" title="Select Active Account">
+                            <span class="badge badge-real" id="hdr-account-type-badge">LIVE</span>
+                            <div class="account-selector-info">
+                                <span class="account-selector-num" id="hdr-account-num">#---</span>
+                                <span class="account-selector-sub" id="hdr-account-bal">$0.00 USD</span>
+                            </div>
+                            <span class="material-symbols-outlined" style="font-size:18px; color:var(--text-muted);">arrow_drop_down</span>
+                        </button>
+
+                        <div class="account-dropdown-menu" id="account-dropdown-menu">
+                            <div class="account-dropdown-header">
+                                <span>Switch Account</span>
+                                <a href="/accounts" style="color:var(--primary); text-decoration:none; font-size:11px;">Manage All</a>
+                            </div>
+                            <div class="account-dropdown-list" id="account-dropdown-list">
+                                <div style="padding:16px; text-align:center; color:var(--text-muted); font-size:12px;">Loading accounts...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Market Search -->
+                    <div class="header-search">
+                        <span class="material-symbols-outlined">search</span>
+                        <input type="text" id="market-search-input" placeholder="Search XAUUSD, BTC, Forex...">
+                    </div>
+
+                    <!-- Theme Toggle -->
+                    <button class="theme-toggle-btn" id="theme-toggle-btn" title="Switch to Day Mode">
+                        <span class="material-symbols-outlined">light_mode</span>
+                    </button>
+
+                    <!-- Notification Button -->
+                    <button class="header-btn" id="notification-btn" title="Notifications">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span class="notification-badge"></span>
+                    </button>
+
+                    <!-- User Profile Avatar & Name -->
+                    <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="window.location.href='/profile'">
+                        <div class="user-avatar js-user-avatar" style="width:34px; height:34px;">A</div>
+                        <div style="display:flex; flex-direction:column; line-height:1.2;" class="mobile-hide">
+                            <span class="js-user-name" style="font-weight:600; font-size:13px; color:var(--text-heading);">Trader</span>
+                            <span style="font-size:10px; color:var(--color-buy); font-weight:600;">Verified Trader</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DASHBOARD BODY CONTAINER -->
+            <div class="dashboard-container">
+                <!-- 1. ACCOUNT SUMMARY METRICS (4 Cards) -->
+                <div class="metrics-grid">
+                    <!-- Total Balance -->
+                    <div class="metric-card balance">
+                        <div class="metric-header-row">
+                            <span class="metric-label">Total Balance</span>
+                            <div class="metric-icon-wrap">
+                                <span class="material-symbols-outlined" style="font-size: 20px;">account_balance</span>
+                            </div>
+                        </div>
+                        <div class="metric-value mono-font" id="total-balance">$0.00</div>
+                        <div class="metric-sub">
+                            <span>Deposited & settled capital</span>
+                        </div>
+                    </div>
+
+                    <!-- Total Equity -->
+                    <div class="metric-card equity">
+                        <div class="metric-header-row">
+                            <span class="metric-label">Total Equity</span>
+                            <div class="metric-icon-wrap">
+                                <span class="material-symbols-outlined" style="font-size: 20px;">show_chart</span>
+                            </div>
+                        </div>
+                        <div class="metric-value mono-font" id="total-equity">$0.00</div>
+                        <div class="metric-sub">
+                            <span>Real-time floating valuation</span>
+                        </div>
+                    </div>
+
+                    <!-- Free Margin -->
+                    <div class="metric-card free-margin">
+                        <div class="metric-header-row">
+                            <span class="metric-label">Free Margin</span>
+                            <div class="metric-icon-wrap">
+                                <span class="material-symbols-outlined" style="font-size: 20px;">lock_open</span>
+                            </div>
+                        </div>
+                        <div class="metric-value mono-font" id="free-margin">$0.00</div>
+                        <div class="metric-sub">
+                            <span>Available collateral for trading</span>
+                        </div>
+                    </div>
+
+                    <!-- Floating P/L -->
+                    <div class="metric-card pnl">
+                        <div class="metric-header-row">
+                            <span class="metric-label">Floating P/L</span>
+                            <div class="metric-icon-wrap">
+                                <span class="material-symbols-outlined" style="font-size: 20px;">query_stats</span>
+                            </div>
+                        </div>
+                        <div class="metric-value mono-font" id="floating-pnl">$0.00</div>
+                        <div class="metric-sub" id="floating-pnl-sub">
+                            <span class="metric-trend-badge neutral" id="floating-pnl-badge">0.00%</span>
+                            <span>Unrealized profit/loss</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. QUICK ACTIONS BAR -->
+                <div class="quick-actions-bar">
+                    <a href="/terminal" class="quick-action-btn">
+                        <span class="material-symbols-outlined" style="color:var(--primary);">bolt</span>
+                        Trade Now
+                    </a>
+                    <a href="/accounts" class="quick-action-btn">
+                        <span class="material-symbols-outlined" style="color:var(--color-info);">manage_accounts</span>
+                        Manage Accounts
+                    </a>
+                    <a href="/funding" class="quick-action-btn">
+                        <span class="material-symbols-outlined" style="color:var(--color-buy);">download</span>
+                        Deposit Real Funds
+                    </a>
+                    <a href="/journal" class="quick-action-btn">
+                        <span class="material-symbols-outlined" style="color:var(--color-accent);">auto_stories</span>
+                        Trading Journal
+                    </a>
+                </div>
+
+                <!-- MAIN DASHBOARD TWO-COLUMN LAYOUT -->
+                <div class="dashboard-grid">
+                    <!-- LEFT COLUMN -->
+                    <div class="dashboard-column">
+                        <!-- FAVORITE MARKETS CARD -->
+                        <div class="card collapsible-panel" id="panel-favorite-markets">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <span class="material-symbols-outlined" style="color:var(--color-accent);">star</span>
+                                    Favorite Markets
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-size:11px; color:var(--text-muted);">Watchlist</span>
+                                    <button class="panel-toggle-btn" onclick="Dashboard.togglePanel('panel-favorite-markets')" title="Collapse Panel">
+                                        <span class="material-symbols-outlined">expand_more</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="panel-content">
+                                <div class="favorite-markets-grid" id="favorite-markets-container">
+                                    <!-- Rendered dynamically by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MARKET OVERVIEW (MARKET WATCH) -->
+                        <div class="card collapsible-panel" id="panel-market-watch">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <span class="material-symbols-outlined" style="color:var(--primary);">monitoring</span>
+                                    Market Overview (Live Tickers)
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <a href="/terminal" class="btn btn-secondary btn-sm">
+                                        <span class="material-symbols-outlined" style="font-size:14px;">open_in_new</span>
+                                        Full Terminal
+                                    </a>
+                                    <button class="panel-toggle-btn" onclick="Dashboard.togglePanel('panel-market-watch')" title="Collapse Panel">
+                                        <span class="material-symbols-outlined">expand_more</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="panel-content">
+                                <div class="table-responsive">
+                                    <table class="custom-table market-table-compact">
+                                        <thead>
+                                            <tr>
+                                                <th>Symbol</th>
+                                                <th>Bid</th>
+                                                <th>Ask</th>
+                                                <th>Spread</th>
+                                                <th>24H Change</th>
+                                                <th style="text-align:right;">Quick Trade</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="market-watch-tbody">
+                                            <!-- Rendered dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- OPEN POSITIONS TABLE -->
+                        <div class="card collapsible-panel" id="panel-open-positions">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <span class="material-symbols-outlined" style="color:var(--color-buy);">stacked_line_chart</span>
+                                    Open Positions
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <a href="/terminal" class="btn btn-secondary btn-sm">Manage in Terminal</a>
+                                    <button class="panel-toggle-btn" onclick="Dashboard.togglePanel('panel-open-positions')" title="Collapse Panel">
+                                        <span class="material-symbols-outlined">expand_more</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="panel-content">
+                                <div class="table-responsive">
+                                    <table class="custom-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Symbol</th>
+                                                <th>Type</th>
+                                                <th>Volume</th>
+                                                <th>Open Price</th>
+                                                <th>Live Price</th>
+                                                <th>S/L</th>
+                                                <th>T/P</th>
+                                                <th style="text-align:right;">Live P/L</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="open-positions-tbody">
+                                            <!-- Rendered dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RECENT TRADES TABLE -->
+                        <div class="card collapsible-panel" id="panel-recent-trades">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <span class="material-symbols-outlined" style="color:var(--color-info);">history</span>
+                                    Recent Trades
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <a href="/journal" class="btn btn-secondary btn-sm">View Journal</a>
+                                    <button class="panel-toggle-btn" onclick="Dashboard.togglePanel('panel-recent-trades')" title="Collapse Panel">
+                                        <span class="material-symbols-outlined">expand_more</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="panel-content">
+                                <div class="table-responsive">
+                                    <table class="custom-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Symbol</th>
+                                                <th>Type</th>
+                                                <th>Lot</th>
+                                                <th>Open Price</th>
+                                                <th>Close Price</th>
+                                                <th>Realized P/L</th>
+                                                <th style="text-align:right;">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recent-trades-tbody">
+                                            <!-- Rendered dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN -->
+                    <div class="dashboard-column">
+                        <!-- ACCOUNT OVERVIEW SUMMARY -->
+                        <div class="card collapsible-panel" id="panel-account-overview">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <span class="material-symbols-outlined" style="color:var(--primary);">pie_chart</span>
+                                    Account Overview
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <a href="/accounts" class="btn btn-primary btn-sm">Manage Accounts</a>
+                                    <button class="panel-toggle-btn" onclick="Dashboard.togglePanel('panel-account-overview')" title="Collapse Panel">
+                                        <span class="material-symbols-outlined">expand_more</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="panel-content">
+                                <div style="display:flex; flex-direction:column; gap:12px;">
+                                    <!-- Selected Active Account Box -->
+                                    <div style="padding:14px; background:var(--bg-card); border:1px solid var(--border-light); border-radius:var(--radius-md); display:flex; flex-direction:column; gap:8px;" id="active-account-card-box">
+                                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                                            <span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Selected Account</span>
+                                            <span class="badge badge-real" id="overview-sel-badge">DEMO</span>
+                                        </div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                                            <div style="display:flex; flex-direction:column;">
+                                                <span class="mono-font" style="font-size:15px; font-weight:800; color:var(--text-heading);" id="overview-sel-num">#---</span>
+                                                <span style="font-size:12px; color:var(--text-muted);" id="overview-sel-name">Trading Account</span>
+                                            </div>
+                                            <div style="text-align:right;">
+                                                <span class="mono-font" style="font-size:16px; font-weight:800; color:var(--color-buy);" id="overview-sel-bal">$0.00</span>
+                                                <div style="font-size:11px; color:var(--text-muted);" id="overview-sel-lev">Lev: 1:100</div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Edit Demo Account Buttons -->
+                                        <div style="display:flex; gap:8px; margin-top:6px;" id="demo-edit-controls-wrap">
+                                            <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="Dashboard.openEditDemoModal('balance')">
+                                                <span class="material-symbols-outlined" style="font-size:14px;">edit</span> Edit Balance
+                                            </button>
+                                            <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="Dashboard.openEditDemoModal('leverage')">
+                                                <span class="material-symbols-outlined" style="font-size:14px;">tune</span> Leverage
+                                            </button>
+                                            <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="Dashboard.openEditDemoModal('name')">
+                                                <span class="material-symbols-outlined" style="font-size:14px;">badge</span> Rename
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--bg-card); border-radius:var(--radius-md);">
+                                        <span style="font-size:12px; color:var(--text-muted);">Total Accounts</span>
+                                        <span class="mono-font" style="font-weight:700; color:var(--text-heading);" id="overview-total-accounts">0</span>
+                                    </div>
+
+                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                        <div style="padding:10px; background:var(--bg-card); border-radius:var(--radius-md); display:flex; flex-direction:column; gap:4px;">
+                                            <span style="font-size:11px; color:var(--text-muted);">Real Accounts</span>
+                                            <span class="mono-font" style="font-weight:700; color:var(--primary);" id="overview-real-accounts">0</span>
+                                        </div>
+                                        <div style="padding:10px; background:var(--bg-card); border-radius:var(--radius-md); display:flex; flex-direction:column; gap:4px;">
+                                            <span style="font-size:11px; color:var(--text-muted);">Demo Accounts</span>
+                                            <span class="mono-font" style="font-weight:700; color:var(--color-info);" id="overview-demo-accounts">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PERFORMANCE ANALYTICS CARD -->
+                        <div class="card collapsible-panel" id="panel-performance">
+                            <div class="card-tabs-header">
+                                <div class="card-title">
+                                    <span class="material-symbols-outlined" style="color:var(--color-buy);">area_chart</span>
+                                    Performance
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <div class="nav-tabs" id="perf-period-tabs">
+                                        <button class="tab-btn active" data-period="today">Today</button>
+                                        <button class="tab-btn" data-period="week">This Week</button>
+                                        <button class="tab-btn" data-period="month">This Month</button>
+                                    </div>
+                                    <button class="panel-toggle-btn" onclick="Dashboard.togglePanel('panel-performance')" title="Collapse Panel">
+                                        <span class="material-symbols-outlined">expand_more</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="panel-content">
+                                <div class="performance-metrics-row">
+                                    <div class="perf-metric-box">
+                                        <span class="perf-metric-label">Net Profit</span>
+                                        <span class="perf-metric-val" id="perf-net-profit">$0.00</span>
+                                    </div>
+                                    <div class="perf-metric-box">
+                                        <span class="perf-metric-label">Win Rate</span>
+                                        <span class="perf-metric-val" id="perf-win-rate">0.0%</span>
+                                    </div>
+                                    <div class="perf-metric-box">
+                                        <span class="perf-metric-label">Total Trades</span>
+                                        <span class="perf-metric-val" id="perf-total-trades">0</span>
+                                    </div>
+                                </div>
+
+                                <div class="perf-chart-wrapper">
+                                    <svg class="perf-chart-svg" viewBox="0 0 300 100" preserveAspectRatio="none">
+                                        <defs>
+                                            <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.3"/>
+                                                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <path id="perf-chart-area" d="M 0,90 L 300,90 Z" fill="url(#chartGradient)"></path>
+                                        <path id="perf-chart-line" d="M 0,90 L 300,90" fill="none" stroke="#3b82f6" stroke-width="2"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ECONOMIC CALENDAR CARD -->
+                        <div class="card collapsible-panel" id="panel-calendar">
+                            <div class="card-tabs-header">
+                                <div class="card-title">
+                                    <span class="material-symbols-outlined" style="color:var(--color-accent);">calendar_month</span>
+                                    Economic Calendar
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <div class="nav-tabs" id="calendar-filter-tabs">
+                                        <button class="tab-btn active" data-filter="all">All</button>
+                                        <button class="tab-btn" data-filter="high">High Impact</button>
+                                    </div>
+                                    <button class="panel-toggle-btn" onclick="Dashboard.togglePanel('panel-calendar')" title="Collapse Panel">
+                                        <span class="material-symbols-outlined">expand_more</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="panel-content">
+                                <div class="calendar-list" id="calendar-container">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MARKET NEWS CARD -->
+                        <div class="card collapsible-panel" id="panel-news">
+                            <div class="card-tabs-header">
+                                <div class="card-title">
+                                    <span class="material-symbols-outlined" style="color:var(--color-info);">newspaper</span>
+                                    Market News
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <div class="nav-tabs" id="news-category-tabs">
+                                        <button class="tab-btn active" data-cat="all">All</button>
+                                        <button class="tab-btn" data-cat="forex">Forex</button>
+                                        <button class="tab-btn" data-cat="gold">Gold</button>
+                                        <button class="tab-btn" data-cat="crypto">Crypto</button>
+                                    </div>
+                                    <button class="panel-toggle-btn" onclick="Dashboard.togglePanel('panel-news')" title="Collapse Panel">
+                                        <span class="material-symbols-outlined">expand_more</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="panel-content">
+                                <div class="news-list" id="news-container">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- DEMO ACCOUNT EDIT MODAL -->
+    <div class="modal-overlay" id="edit-demo-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="edit-demo-modal-title">Edit Demo Account</h3>
+                <button class="header-btn" style="border:none;" onclick="Dashboard.closeEditDemoModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="edit-demo-modal-body">
+                <!-- Form fields inserted dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="Dashboard.closeEditDemoModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="Dashboard.saveDemoEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Scripts -->
+    <script src="/js/app.js"></script>
+    <script src="/js/marketClient.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

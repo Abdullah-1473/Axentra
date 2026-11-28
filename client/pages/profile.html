@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axentra | User Profile & Security Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/profile.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <a href="/dashboard" class="axentra-logo-svg" aria-label="Axentra Home">
+                    <span class="logo-mark">
+                        <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect width="40" height="40" rx="10" fill="url(#ax-g6)"/>
+                            <defs><linearGradient id="ax-g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+                            <rect x="7" y="24" width="5" height="10" rx="1.5" fill="rgba(255,255,255,0.5)"/>
+                            <rect x="14.5" y="18" width="5" height="16" rx="1.5" fill="rgba(255,255,255,0.75)"/>
+                            <rect x="22" y="12" width="5" height="22" rx="1.5" fill="#fff"/>
+                            <polyline points="9.5,22 17,16 24.5,10 33,5" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                            <polyline points="29,4 33,5 32,9" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </span>
+                    <span class="logo-wordmark">AXENTRA</span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Trading Engine</div>
+                <a href="/dashboard" class="nav-item" data-page="dashboard">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/accounts" class="nav-item" data-page="accounts">
+                    <span class="material-symbols-outlined">manage_accounts</span>
+                    <span>Accounts</span>
+                </a>
+                <a href="/terminal" class="nav-item" data-page="terminal">
+                    <span class="material-symbols-outlined">candlestick_chart</span>
+                    <span>Trading Terminal</span>
+                </a>
+
+                <div class="nav-section-title">Journal & Insights</div>
+                <a href="/journal" class="nav-item" data-page="journal">
+                    <span class="material-symbols-outlined">auto_stories</span>
+                    <span>Trading Journal</span>
+                </a>
+                <a href="/analytics" class="nav-item" data-page="analytics">
+                    <span class="material-symbols-outlined">analytics</span>
+                    <span>Analytics</span>
+                </a>
+
+                <div class="nav-section-title">Capital</div>
+                <a href="/funding" class="nav-item" data-page="funding">
+                    <span class="material-symbols-outlined">account_balance_wallet</span>
+                    <span>Deposit & Funding</span>
+                </a>
+                <a href="/profile" class="nav-item active" data-page="profile">
+                    <span class="material-symbols-outlined">person</span>
+                    <span>Profile & Security</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-mini-profile" onclick="window.location.href='/profile'">
+                    <div class="user-avatar js-user-avatar">A</div>
+                    <div class="user-info">
+                        <div class="user-name js-user-name">Trader</div>
+                        <div class="user-role">PRO Account</div>
+                    </div>
+                    <span class="material-symbols-outlined" style="font-size: 18px; color: var(--text-muted);" onclick="Axentra.logout(); event.stopPropagation();" title="Logout">logout</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Body Area -->
+        <main class="app-main">
+            <header class="app-header">
+                <div class="header-left">
+                    <h2 style="font-size:18px; font-weight:700;">Account Settings &amp; Security</h2>
+                </div>
+                <div class="header-right">
+                    <!-- Theme Toggle -->
+                    <button class="theme-toggle-btn" id="theme-toggle-btn" title="Switch to Day Mode">
+                        <span class="material-symbols-outlined">light_mode</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="profile-container">
+                <!-- User Header Card -->
+                <div class="profile-header-card">
+                    <div class="profile-avatar-large js-user-avatar">A</div>
+                    <div style="flex:1;">
+                        <h2 style="font-size:22px; font-weight:800;" id="prof-name">Trader</h2>
+                        <div style="color:var(--text-muted); font-size:13px;" id="prof-email">trader@axentra.com</div>
+                    </div>
+                    <span class="badge badge-success" style="padding:6px 12px;">KYC VERIFIED</span>
+                </div>
+
+                <!-- Forms Grid -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+                    <!-- Personal Info Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <span class="material-symbols-outlined" style="color:var(--primary);">person</span>
+                                Personal Details
+                            </div>
+                        </div>
+
+                        <form onsubmit="ProfilePage.saveProfile(event)">
+                            <div class="form-group">
+                                <label class="form-label">First Name</label>
+                                <input type="text" id="prof-fn-input" class="form-control">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" id="prof-ln-input" class="form-control">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" id="prof-email-input" class="form-control" disabled>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="margin-top:12px;">Save Changes</button>
+                        </form>
+                    </div>
+
+                    <!-- Security & Password Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <span class="material-symbols-outlined" style="color:var(--color-sell);">lock</span>
+                                Password & Authentication
+                            </div>
+                        </div>
+
+                        <form id="pass-form" onsubmit="ProfilePage.changePassword(event)">
+                            <div class="form-group">
+                                <label class="form-label">Current Password</label>
+                                <input type="password" id="current-pass-input" class="form-control" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">New Password</label>
+                                <input type="password" id="new-pass-input" class="form-control" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Confirm New Password</label>
+                                <input type="password" id="confirm-pass-input" class="form-control" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-secondary" style="margin-top:12px;">Update Password</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" aria-label="Axentra Logo Mark">
+  <defs>
+    <linearGradient id="ax-grad-a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="ax-grad-b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded square background -->
+  <rect width="40" height="40" rx="10" fill="url(#ax-grad-a)"/>
+  <!-- Chart bar element (left) -->
+  <rect x="7" y="24" width="5" height="10" rx="1.5" fill="rgba(255,255,255,0.5)"/>
+  <!-- Chart bar element (center) -->
+  <rect x="14.5" y="18" width="5" height="16" rx="1.5" fill="rgba(255,255,255,0.75)"/>
+  <!-- Chart bar element (right) -->
+  <rect x="22" y="12" width="5" height="22" rx="1.5" fill="#ffffff"/>
+  <!-- Upward trend line -->
+  <polyline points="9.5,22 17,16 24.5,10 33,5" stroke="rgba(255,255,255,0.6)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Arrow tip on trend line -->
+  <polyline points="29,4 33,5 32,9" stroke="rgba(255,255,255,0.6)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axentra | Professional Trading Journal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/journal.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <a href="/dashboard" class="axentra-logo-svg" aria-label="Axentra Home">
+                    <span class="logo-mark">
+                        <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect width="40" height="40" rx="10" fill="url(#ax-g3)"/>
+                            <defs><linearGradient id="ax-g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+                            <rect x="7" y="24" width="5" height="10" rx="1.5" fill="rgba(255,255,255,0.5)"/>
+                            <rect x="14.5" y="18" width="5" height="16" rx="1.5" fill="rgba(255,255,255,0.75)"/>
+                            <rect x="22" y="12" width="5" height="22" rx="1.5" fill="#fff"/>
+                            <polyline points="9.5,22 17,16 24.5,10 33,5" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                            <polyline points="29,4 33,5 32,9" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </span>
+                    <span class="logo-wordmark">AXENTRA</span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Trading Engine</div>
+                <a href="/dashboard" class="nav-item" data-page="dashboard">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/accounts" class="nav-item" data-page="accounts">
+                    <span class="material-symbols-outlined">manage_accounts</span>
+                    <span>Accounts</span>
+                </a>
+                <a href="/terminal" class="nav-item" data-page="terminal">
+                    <span class="material-symbols-outlined">candlestick_chart</span>
+                    <span>Trading Terminal</span>
+                </a>
+
+                <div class="nav-section-title">Journal & Insights</div>
+                <a href="/journal" class="nav-item active" data-page="journal">
+                    <span class="material-symbols-outlined">auto_stories</span>
+                    <span>Trading Journal</span>
+                </a>
+                <a href="/analytics" class="nav-item" data-page="analytics">
+                    <span class="material-symbols-outlined">analytics</span>
+                    <span>Analytics</span>
+                </a>
+
+                <div class="nav-section-title">Capital</div>
+                <a href="/funding" class="nav-item" data-page="funding">
+                    <span class="material-symbols-outlined">account_balance_wallet</span>
+                    <span>Deposit & Funding</span>
+                </a>
+                <a href="/profile" class="nav-item" data-page="profile">
+                    <span class="material-symbols-outlined">person</span>
+                    <span>Profile & Security</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-mini-profile" onclick="window.location.href='/profile'">
+                    <div class="user-avatar js-user-avatar">A</div>
+                    <div class="user-info">
+                        <div class="user-name js-user-name">Trader</div>
+                        <div class="user-role">PRO Account</div>
+                    </div>
+                    <span class="material-symbols-outlined" style="font-size: 18px; color: var(--text-muted);" onclick="Axentra.logout(); event.stopPropagation();" title="Logout">logout</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Body Area -->
+        <main class="app-main">
+            <!-- Header Bar -->
+            <header class="app-header">
+                <div class="header-left">
+                    <h2 style="font-size:18px; font-weight:700;">Trading Journal & Psychology Log</h2>
+                </div>
+
+                <div class="header-right">
+                    <!-- Theme Toggle -->
+                    <button class="theme-toggle-btn" id="theme-toggle-btn" title="Switch to Day Mode">
+                        <span class="material-symbols-outlined">light_mode</span>
+                    </button>
+                    <button onclick="JournalPage.exportCSV()" class="btn btn-secondary btn-sm">
+                        <span class="material-symbols-outlined" style="font-size:16px;">download</span>
+                        Export CSV
+                    </button>
+
+                    <button onclick="JournalPage.openAddModal()" class="btn btn-primary">
+                        <span class="material-symbols-outlined" style="font-size:18px;">edit_note</span>
+                        Log New Trade
+                    </button>
+                </div>
+            </header>
+
+            <div class="journal-container">
+                <!-- Performance Metrics Grid -->
+                <div class="journal-stats-grid">
+                    <div class="journal-stat-card">
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Total Journaled</div>
+                        <div class="mono-font" style="font-size:20px; font-weight:800;" id="stat-total-trades">0</div>
+                    </div>
+                    <div class="journal-stat-card">
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Win Rate</div>
+                        <div class="mono-font text-buy" style="font-size:20px; font-weight:800;" id="stat-win-rate">0%</div>
+                    </div>
+                    <div class="journal-stat-card">
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Net Journaled P&amp;L</div>
+                        <div class="mono-font" style="font-size:20px; font-weight:800;" id="stat-net-profit">$0.00</div>
+                    </div>
+                    <div class="journal-stat-card">
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Avg Risk/Reward</div>
+                        <div class="mono-font" style="font-size:20px; font-weight:800;" id="stat-avg-rr">1:1.0</div>
+                    </div>
+                </div>
+
+                <!-- Journal Entries Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="material-symbols-outlined" style="color:var(--primary);">history_edu</span>
+                            Trade History & Psychology Logs
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Symbol</th>
+                                    <th>Type</th>
+                                    <th>Entry → Exit</th>
+                                    <th>R:R</th>
+                                    <th>P&amp;L ($)</th>
+                                    <th>Emotion</th>
+                                    <th>Psychology & Notes</th>
+                                    <th style="text-align:right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="journal-tbody">
+                                <tr><td colspan="9" style="text-align:center; padding:24px; color:var(--text-muted);">Loading trade logs...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Log Trade Modal -->
+    <div class="modal-overlay" id="add-journal-modal">
+        <div class="modal-content" style="max-width:600px; position:relative;">
+            <div class="modal-header" style="display:flex; align-items:center; justify-content:space-between;">
+                <div class="card-title">
+                    <span class="material-symbols-outlined" style="color:var(--primary);">edit_note</span>
+                    Log New Trade Entry
+                </div>
+                <button type="button" class="modal-close-btn" onclick="JournalPage.closeAddModal()" aria-label="Close" title="Close (Esc)">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <form onsubmit="JournalPage.submitEntry(event)">
+                <div class="modal-body" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label class="form-label">Pair / Asset</label>
+                        <select id="j-symbol-select" class="form-control" onchange="JournalPage.handleSymbolChange(event)">
+                            <option value="BTC/USDT">BTC/USDT</option>
+                            <option value="ETH/USDT">ETH/USDT</option>
+                            <option value="XAU/USD" selected>XAU/USD (Gold)</option>
+                            <option value="XAG/USD">XAG/USD (Silver)</option>
+                            <option value="EUR/USD">EUR/USD</option>
+                            <option value="GBP/USD">GBP/USD</option>
+                            <option value="USD/JPY">USD/JPY</option>
+                            <option value="AUD/USD">AUD/USD</option>
+                            <option value="OTHER">Other...</option>
+                        </select>
+                        <input type="text" id="j-symbol-custom" class="form-control" placeholder="e.g. SOL/USDT" style="display:none; margin-top:6px;">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Trade Direction</label>
+                        <select id="j-type" class="form-control">
+                            <option value="BUY">BUY</option>
+                            <option value="SELL">SELL</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Entry Price</label>
+                        <input type="number" step="0.00001" id="j-entry" class="form-control" placeholder="2410.50">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Exit Price</label>
+                        <input type="number" step="0.00001" id="j-exit" class="form-control" placeholder="2418.20">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Volume (Lots)</label>
+                        <input type="number" step="0.01" id="j-lot" class="form-control" placeholder="0.10">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Risk-Reward Ratio</label>
+                        <input type="number" step="0.1" id="j-rr" class="form-control" placeholder="2.0">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Realized P&amp;L ($)</label>
+                        <input type="number" step="0.01" id="j-pnl" class="form-control" placeholder="+150.00">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Emotional State</label>
+                        <select id="j-emotion" class="form-control">
+                            <option value="Disciplined">Disciplined</option>
+                            <option value="FOMO">FOMO</option>
+                            <option value="Greedy">Greedy</option>
+                            <option value="Anxious">Anxious</option>
+                            <option value="Revenge">Revenge</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="grid-column: 1/-1;">
+                        <label class="form-label">Psychology &amp; Lessons Learned</label>
+                        <textarea id="j-notes" class="form-control" rows="2" placeholder="Was your plan executed properly?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Lessons &amp; Mistakes</label>
+                        <input type="text" id="j-lessons" class="form-control" placeholder="e.g. Moved SL early">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Tags</label>
+                        <input type="text" id="j-tags" class="form-control" placeholder="Breakout, Trendline">
+                    </div>
+
+                    <div class="form-group" style="grid-column: 1/-1;">
+                        <label class="form-label">Chart Screenshots</label>
+                        <div class="screenshot-editor">
+                            <div class="screenshot-editor-header">
+                                <span>Attach Screenshots (Upload File or URL)</span>
+                                <span id="screenshot-count-badge" style="color:var(--primary); font-weight:700;"></span>
+                            </div>
+                            
+                            <div class="file-upload-wrapper" style="margin-bottom:10px;">
+                                <label for="j-image-files" class="file-upload-btn">
+                                    <span class="material-symbols-outlined" style="font-size:18px;">cloud_upload</span>
+                                    <span>Upload Local Image(s)</span>
+                                    <input type="file" id="j-image-files" accept="image/*" multiple onchange="JournalPage.handleFileUpload(event)" style="display:none;">
+                                </label>
+                                <span style="font-size:11px; color:var(--text-muted); margin-left:10px;">Select single or multiple files</span>
+                            </div>
+
+                            <div class="screenshot-add-row">
+                                <input type="url" id="j-screenshot-url" class="form-control"
+                                    placeholder="Or paste screenshot URL (https://...)" style="font-size:12px; padding:7px 10px;">
+                                <input type="text" id="j-screenshot-caption" class="form-control caption-input"
+                                    placeholder="Caption (optional)" style="font-size:12px; padding:7px 10px;">
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                    onclick="JournalPage.addScreenshot()" style="white-space:nowrap; flex-shrink:0;">
+                                    <span class="material-symbols-outlined" style="font-size:15px;">add_link</span>
+                                    Add URL
+                                </button>
+                            </div>
+                            <div class="screenshot-list" id="screenshot-list">
+                                <div class="screenshot-empty-hint" id="screenshot-empty-hint">No screenshots attached yet</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="JournalPage.closeAddModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Journal Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Trade Details Modal -->
+    <div class="modal-overlay" id="view-journal-modal">
+        <div class="modal-content" style="max-width:680px;">
+            <div class="modal-header">
+                <div class="card-title" style="display:flex; align-items:center; gap:10px;">
+                    <span class="material-symbols-outlined" style="color:var(--primary);">find_in_page</span>
+                    <span id="v-symbol-title">Trade Details</span>
+                    <span id="v-type-badge" class="badge">BUY</span>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="JournalPage.closeViewModal()" aria-label="Close" title="Close (Esc)">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Key Metrics Grid -->
+                <div class="detail-metrics-grid">
+                    <div>
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Entry Price</div>
+                        <div class="mono-font" style="font-size:15px; font-weight:700;" id="v-entry">-</div>
+                    </div>
+                    <div>
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Exit Price</div>
+                        <div class="mono-font" style="font-size:15px; font-weight:700;" id="v-exit">-</div>
+                    </div>
+                    <div>
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">R:R Ratio</div>
+                        <div class="mono-font" style="font-size:15px; font-weight:700;" id="v-rr">-</div>
+                    </div>
+                    <div>
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Realized P&amp;L</div>
+                        <div class="mono-font" style="font-size:15px; font-weight:700;" id="v-pnl">$0.00</div>
+                    </div>
+                </div>
+
+                <!-- Secondary Info -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:16px; font-size:13px;">
+                    <div><span style="color:var(--text-muted);">Trade Date:</span> <strong id="v-date">-</strong></div>
+                    <div><span style="color:var(--text-muted);">Volume (Lot):</span> <strong id="v-lot">-</strong></div>
+                    <div><span style="color:var(--text-muted);">Emotional State:</span> <span id="v-emotion" class="emotion-badge">-</span></div>
+                    <div><span style="color:var(--text-muted);">Tags:</span> <span id="v-tags">-</span></div>
+                </div>
+
+                <!-- Psychology & Notes -->
+                <div style="margin-bottom:16px;">
+                    <label class="form-label" style="font-weight:700;">Psychology &amp; Execution Notes</label>
+                    <div id="v-notes" style="background:var(--bg-card); border:1px solid var(--border-color); padding:12px; border-radius:var(--radius-sm); font-size:13px; min-height:48px; color:var(--text-main); white-space:pre-wrap;">-</div>
+                </div>
+
+                <!-- Lessons Learned -->
+                <div style="margin-bottom:16px;">
+                    <label class="form-label" style="font-weight:700;">Lessons &amp; Mistakes</label>
+                    <div id="v-lessons" style="background:var(--bg-card); border:1px solid var(--border-color); padding:12px; border-radius:var(--radius-sm); font-size:13px; min-height:40px; color:var(--text-main); white-space:pre-wrap;">-</div>
+                </div>
+
+                <!-- Chart Screenshots -->
+                <div>
+                    <label class="form-label" style="font-weight:700;">Chart Screenshots</label>
+                    <div id="v-screenshots-container" class="detail-screenshots-grid">
+                        <span style="font-size:12px; color:var(--text-muted);">No screenshots attached</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="JournalPage.closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="screenshot-lightbox">
+        <button id="lightbox-close" onclick="JournalPage.closeLightbox()" title="Close">
+            <span class="material-symbols-outlined">close</span>
+        </button>
+        <img id="lightbox-img" src="" alt="">
+        <div id="lightbox-caption"></div>
+        <div id="lightbox-nav">
+            <button onclick="JournalPage.lightboxPrev()" title="Previous">&#8249;</button>
+            <span id="lightbox-counter"></span>
+            <button onclick="JournalPage.lightboxNext()" title="Next">&#8250;</button>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/journal.js"></script>
+</body>
+</html>

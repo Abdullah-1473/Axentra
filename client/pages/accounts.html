@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axentra | Accounts Management</title>
+    <meta name="description" content="Manage your Axentra trading accounts — Demo and Real accounts with full control.">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/accounts.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <a href="/dashboard" class="axentra-logo-svg" aria-label="Axentra Home">
+                    <span class="logo-mark">
+                        <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect width="40" height="40" rx="10" fill="url(#ax-g2)"/>
+                            <defs><linearGradient id="ax-g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+                            <rect x="7" y="24" width="5" height="10" rx="1.5" fill="rgba(255,255,255,0.5)"/>
+                            <rect x="14.5" y="18" width="5" height="16" rx="1.5" fill="rgba(255,255,255,0.75)"/>
+                            <rect x="22" y="12" width="5" height="22" rx="1.5" fill="#fff"/>
+                            <polyline points="9.5,22 17,16 24.5,10 33,5" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                            <polyline points="29,4 33,5 32,9" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </span>
+                    <span class="logo-wordmark">AXENTRA</span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Trading Engine</div>
+                <a href="/dashboard" class="nav-item" data-page="dashboard">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/accounts" class="nav-item active" data-page="accounts">
+                    <span class="material-symbols-outlined">manage_accounts</span>
+                    <span>Accounts</span>
+                </a>
+                <a href="/terminal" class="nav-item" data-page="terminal">
+                    <span class="material-symbols-outlined">candlestick_chart</span>
+                    <span>Trading Terminal</span>
+                </a>
+
+                <div class="nav-section-title">Journal & Insights</div>
+                <a href="/journal" class="nav-item" data-page="journal">
+                    <span class="material-symbols-outlined">auto_stories</span>
+                    <span>Trading Journal</span>
+                </a>
+                <a href="/analytics" class="nav-item" data-page="analytics">
+                    <span class="material-symbols-outlined">analytics</span>
+                    <span>Analytics</span>
+                </a>
+
+                <div class="nav-section-title">Capital</div>
+                <a href="/funding" class="nav-item" data-page="funding">
+                    <span class="material-symbols-outlined">account_balance_wallet</span>
+                    <span>Deposit & Funding</span>
+                </a>
+                <a href="/profile" class="nav-item" data-page="profile">
+                    <span class="material-symbols-outlined">person</span>
+                    <span>Profile & Security</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-mini-profile" onclick="window.location.href='/profile'">
+                    <div class="user-avatar js-user-avatar">A</div>
+                    <div class="user-info">
+                        <div class="user-name js-user-name">Trader</div>
+                        <div class="user-role">PRO Account</div>
+                    </div>
+                    <span class="material-symbols-outlined" style="font-size: 18px; color: var(--text-muted);" onclick="Axentra.logout(); event.stopPropagation();" title="Logout">logout</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Body Area -->
+        <main class="app-main">
+            <!-- Header Bar -->
+            <header class="app-header">
+                <div class="header-left">
+                    <h2 style="font-size:18px; font-weight:700;">Account Management</h2>
+                </div>
+
+                <div class="header-right">
+                    <!-- Theme Toggle -->
+                    <button class="theme-toggle-btn" id="theme-toggle-btn" title="Switch to Day Mode">
+                        <span class="material-symbols-outlined">light_mode</span>
+                    </button>
+                    <button onclick="AccountsPage.openCreateModal()" class="btn btn-primary">
+                        <span class="material-symbols-outlined" style="font-size:18px;">add</span>
+                        New Account
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Body -->
+            <div class="accounts-container">
+                <!-- Navigation Tabs -->
+                <div class="accounts-tabs">
+                    <button class="tab-btn active" id="tab-demo">
+                        <span class="material-symbols-outlined">sports_esports</span>
+                        Demo Accounts
+                    </button>
+                    <button class="tab-btn" id="tab-real">
+                        <span class="material-symbols-outlined">payments</span>
+                        Real Trading Accounts
+                    </button>
+                </div>
+
+                <!-- Accounts Cards Grid -->
+                <div class="account-cards-grid" id="accounts-cards-grid"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Account Modal -->
+    <div class="modal-overlay" id="create-account-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="card-title">
+                    <span class="material-symbols-outlined" style="color:var(--primary);">add_circle</span>
+                    Create New Trading Account
+                </div>
+                <span class="material-symbols-outlined" style="cursor:pointer;" onclick="AccountsPage.closeCreateModal()">close</span>
+            </div>
+            <form onsubmit="AccountsPage.submitCreateAccount(event)">
+                <div class="modal-body">
+                    <!-- Account Name -->
+                    <div class="form-group">
+                        <label class="form-label">Account Name</label>
+                        <input type="text" class="form-control" id="modal-account-name" placeholder="e.g. Gold Scalping Account" maxlength="100" required>
+                        <span style="font-size:11px; color:var(--text-muted); margin-top:4px; display:block;">Give your account a meaningful name.</span>
+                    </div>
+
+                    <!-- Initial Balance (Demo only) -->
+                    <div class="form-group" id="modal-balance-group">
+                        <label class="form-label">Initial Balance (USD)</label>
+                        <input type="number" class="form-control" id="modal-initial-balance" placeholder="e.g. 1000" min="1" max="10000" step="1" required>
+                        <span style="font-size:11px; color:var(--text-muted); margin-top:4px; display:block;">Max: $10,000 — This becomes your starting Balance & Equity.</span>
+                    </div>
+
+                    <!-- Leverage -->
+                    <div class="form-group">
+                        <label class="form-label">Select Leverage</label>
+                        <select class="form-control" id="modal-leverage">
+                            <option value="1:50">1:50</option>
+                            <option value="1:100" selected>1:100 (Recommended)</option>
+                            <option value="1:200">1:200</option>
+                            <option value="1:500">1:500</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="AccountsPage.closeCreateModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="create-account-submit-btn">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Demo Account Modal -->
+    <div class="modal-overlay" id="edit-demo-account-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="card-title">
+                    <span class="material-symbols-outlined" style="color:var(--primary);">edit</span>
+                    <span id="edit-demo-modal-title">Edit Demo Account</span>
+                </div>
+                <span class="material-symbols-outlined" style="cursor:pointer;" onclick="AccountsPage.closeEditModal()">close</span>
+            </div>
+            <div class="modal-body" id="edit-demo-modal-body">
+                <!-- Dynamic content injected by JS -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="AccountsPage.closeEditModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="AccountsPage.saveEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/accounts.js"></script>
+</body>
+</html>
