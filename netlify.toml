@@ -1,0 +1,42 @@
+[build]
+  publish = "client"
+
+[[redirects]]
+  from = "/"
+  to = "/pages/login.html"
+  status = 200
+
+[[redirects]]
+  from = "/dashboard"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/accounts"
+  to = "/pages/accounts.html"
+  status = 200
+
+[[redirects]]
+  from = "/terminal"
+  to = "/pages/terminal.html"
+  status = 200
+
+[[redirects]]
+  from = "/journal"
+  to = "/pages/journal.html"
+  status = 200
+
+[[redirects]]
+  from = "/funding"
+  to = "/pages/funding.html"
+  status = 200
+
+[[redirects]]
+  from = "/analytics"
+  to = "/pages/analytics.html"
+  status = 200
+
+[[redirects]]
+  from = "/profile"
+  to = "/pages/profile.html"
+  status = 200
